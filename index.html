@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background: linear-gradient(to right, #4facfe, #00f2fe);
+            color: #fff;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+        .container {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0px 0px 15px rgba(0, 0, 0, 0.3);
+            width: 90%;
+            max-width: 400px;
+            animation: fadeIn 1s ease-in-out;
+        }
+        input {
+            padding: 12px;
+            width: 80%;
+            margin: 15px auto;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            text-align: center;
+            display: block;
+        }
+        button {
+            padding: 12px 20px;
+            background: #ff9800;
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease-in-out;
+        }
+        button:hover {
+            background: #e68900;
+            transform: scale(1.05);
+        }
+        #result {
+            margin-top: 20px;
+            font-size: 20px;
+            font-weight: bold;
+            animation: slideUp 0.5s ease-in-out;
+        }
+        .weather-info {
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.2);
+            text-align: left;
+            animation: fadeIn 0.8s ease-in-out;
+        }
+        .weather-info p {
+            margin: 10px 0;
+            font-size: 18px;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <h1>🌍 Live Weather App 🌦️</h1>
+    <div class="container">
+        <input type="text" id="location" placeholder="Enter location">
+        <button onclick="getWeather()">Get Weather</button>
+        <div id="result"></div>
+    </div>
+    
+    <script>
+        async function getWeather() {
+            const location = document.getElementById('location').value;
+            if (!location) {
+                alert('Please enter a location');
+                return;
+            }
+            const apiKey = 'eb2e0dec54c84651b9d61436252901';
+            const url = `http://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${location}&aqi=yes`;
+            
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                if (data.error) {
+                    document.getElementById('result').innerText = 'Location not found';
+                } else {
+                    document.getElementById('result').innerHTML = `
+                        <div class="weather-info">
+                            <p>📍 <strong>Location:</strong> ${data.location.name}, ${data.location.country}</p>
+                            <p>🌡️ <strong>Temperature:</strong> ${data.current.temp_c}°C</p>
+                            <p>🌥️ <strong>Condition:</strong> ${data.current.condition.text}</p>
+                            <p>💧 <strong>Humidity:</strong> ${data.current.humidity}%</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                document.getElementById('result').innerText = 'Error fetching weather data';
+            }
+        }
+    </script>
+</body>
+</html>
